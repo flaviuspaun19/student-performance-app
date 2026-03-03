@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Student Score Predictor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+  <div class="container mt-5">
+    <h2 class="text-center mb-4">Score Data Analysis</h2>
+
+    <div id="studentsContainer"></div>
+
+    <div class="text-center mb-5">
+      <button id="addStudentBtn" class="btn btn-success btn-lg shadow-sm">Add Student (+)</button>
+    </div>
+  </div>
+
+  <template id="studentTemplate">
+    <div class="card shadow p-4 mx-auto mb-4 student-card" style="max-width: 500px; border-radius: 12px;">
+      <h4 class="text-center mb-3">Student Prediction</h4>
+      <form class="predictionForm">
+        <div class="mb-3">
+          <label class="form-label">Hours Studied</label>
+          <input type="number" step="0.1" class="form-control" name="hours" value="0" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Attendance (%)</label>
+          <input type="number" class="form-control" name="attendance" value="0" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Previous Score</label>
+          <input type="number" class="form-control" name="prev_score" value="0" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sleep Hours</label>
+          <input type="number" step="0.1" class="form-control" name="sleep" value="7" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Tutoring Sessions</label>
+          <input type="number" class="form-control" name="tutoring" value="0" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Physical Activity Score</label>
+          <input type="number" class="form-control" name="physical" value="0" required>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+          <button type="button" class="btn btn-outline-danger w-50 remove-btn">Discard</button>
+          <button type="submit" class="btn btn-primary w-50">Predict</button>
+        </div>
+      </form>
+      <div class="result mt-4 text-center h4 text-success"></div>
+    </div>
+  </template>
+
+  <script>
+    const container = document.getElementById('studentsContainer');
+    const template = document.getElementById('studentTemplate');
+    const addBtn = document.getElementById('addStudentBtn');
+
+    function addStudentCard() {
+      const clone = template.content.cloneNode(true);
+      const card = clone.querySelector('.student-card');
+      const form = clone.querySelector('.predictionForm');
+      const removeBtn = clone.querySelector('.remove-btn');
+      const resultDiv = clone.querySelector('.result');
+
+      removeBtn.addEventListener('click', () => {
+        card.style.transition = 'opacity 0.3s ease';
+        card.style.opacity = '0';
+        setTimeout(() => card.remove(), 300);
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = {
+          hours: form.querySelector('[name="hours"]').value,
+          attendance: form.querySelector('[name="attendance"]').value,
+          prev_score: form.querySelector('[name="prev_score"]').value,
+          sleep: form.querySelector('[name="sleep"]').value,
+          tutoring: form.querySelector('[name="tutoring"]').value,
+          physical: form.querySelector('[name="physical"]').value
+        };
+
+        try {
+          const response = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+
+          const result = await response.json();
+
+          if (result.score !== undefined) {
+            resultDiv.innerText = `Predicted Score: ${result.score}`;
+            resultDiv.className = "result mt-4 text-center h4 text-success";
+          } else {
+            resultDiv.innerText = `Error: ${result.error}`;
+            resultDiv.className = "result mt-4 text-center h4 text-danger";
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          resultDiv.innerText = "Server connection failed.";
+          resultDiv.className = "result mt-4 text-center h4 text-danger";
+        }
+      });
+
+      // Simple entry animation
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      card.style.transition = 'all 0.4s ease';
+
+      container.appendChild(clone);
+
+      // Trigger reflow to ensure animation runs
+      void container.lastElementChild.offsetWidth;
+      container.lastElementChild.style.opacity = '1';
+      container.lastElementChild.style.transform = 'translateY(0)';
+    }
+
+    addBtn.addEventListener('click', addStudentCard);
+
+    // Initial student card
+    addStudentCard();
+  </script>
+</body>
+
+</html>
