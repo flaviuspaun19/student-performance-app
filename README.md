@@ -76,6 +76,3 @@ Make sure you have Python 3.8+ installed on your machine.
 - **Data Science / ML:** Pandas, NumPy, Scikit-Learn, Joblib
 - **Frontend:** HTML, JavaScript
 - **Development Tools:** Jupyter Notebook
-
-## License
-This project is open-source and available under the [MIT License](LICENSE).
